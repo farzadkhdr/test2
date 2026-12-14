@@ -3,30 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سیستەمی دووەم - وەرگرتنی نیشانە</title>
+  <title>سیستەمی دووەم - گوێگرتن لە دەنگ</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #f8fafc;
       margin: 0;
       padding: 20px;
     }
     .container {
-      max-width: 650px;
+      max-width: 680px;
       margin: auto;
     }
     .card {
       background: #1e293b;
       border-right: 5px solid #38bdf8;
       padding: 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       margin-bottom: 14px;
     }
     .meta {
       font-size: 13px;
       color: #94a3b8;
       margin-top: 6px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button.play-btn {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    a.dl-btn {
+      background: #334155;
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
     }
     audio {
       width: 100%;
@@ -43,8 +69,73 @@
   <script>
     const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
     const alertsList = document.getElementById("alertsList");
+
     let seenKeys = new Set();
     let isInitialLoad = true;
+    let activeAudio = null;
+    let activeBtn = null;
+    const blobUrlCache = new Map();
+
+    function dataUrlToBlobUrl(dataUrl, fallbackMime = "audio/webm") {
+      if (!dataUrl || typeof dataUrl !== "string") return "";
+      if (blobUrlCache.has(dataUrl)) return blobUrlCache.get(dataUrl);
+
+      try {
+        const parts = dataUrl.split(",");
+        if (parts.length < 2) return dataUrl;
+
+        const mimeMatch = parts[0].match(/data:(.*?);base64/);
+        const mime = (mimeMatch && mimeMatch[1]) || fallbackMime;
+        const binary = atob(parts[1]);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+
+        const blob = new Blob([bytes], { type: mime });
+        const url = URL.createObjectURL(blob);
+        blobUrlCache.set(dataUrl, url);
+        return url;
+      } catch {
+        return dataUrl;
+      }
+    }
+
+    function togglePlay(url, btn) {
+      if (!url) return;
+
+      if (activeAudio && activeBtn === btn) {
+        if (!activeAudio.paused) {
+          activeAudio.pause();
+          btn.textContent = "▶ لێدان";
+        } else {
+          activeAudio.play().catch(() => {});
+          btn.textContent = "⏸ وەستان";
+        }
+        return;
+      }
+
+      if (activeAudio) {
+        activeAudio.pause();
+        if (activeBtn) activeBtn.textContent = "▶ لێدان";
+      }
+
+      const audio = new Audio(url);
+      activeAudio = audio;
+      activeBtn = btn;
+      btn.textContent = "⏸ وەستان";
+
+      audio.play().catch((err) => {
+        console.error("Play error:", err);
+        btn.textContent = "▶ لێدان";
+      });
+
+      audio.onended = () => {
+        btn.textContent = "▶ لێدان";
+      };
+    }
 
     function renderAlerts(data) {
       if (!data) {
@@ -52,27 +143,61 @@
         return;
       }
 
-      const entries = Object.entries(data).sort((a, b) => b[1].timestamp - a[1].timestamp);
+      const entries = Object.entries(data).sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
       alertsList.innerHTML = "";
 
       for (const [key, item] of entries) {
         if (!seenKeys.has(key)) {
           seenKeys.add(key);
           if (!isInitialLoad) {
-            // دەنگی ئاگادارکردنەوەی ناوخۆیی لە کاتی گەیشتنی نیشانەی نوێ
             const beep = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
             beep.play().catch(() => {});
           }
         }
 
-        const dateStr = new Date(item.timestamp).toLocaleString("ku-IQ");
+        const dateStr = item.timestamp ? new Date(item.timestamp).toLocaleString("ku-IQ") : "";
+        const audioUrl = item.audioBase64 ? dataUrlToBlobUrl(item.audioBase64, item.mimeType || "audio/webm") : "";
+        const ext = (item.mimeType || "").includes("mp4") ? "mp4" : "webm";
+
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `
-          <div><strong>هۆکار:</strong> ${item.reason || "نیشانە"}</div>
-          <div class="meta">کات: ${dateStr}${item.pitchHz ? ` | فرێکوێنسی دەنگ: ${item.pitchHz} Hz` : ""}</div>
-          ${item.audioBase64 ? `<audio controls src="${item.audioBase64}"></audio>` : ""}
-        `;
+
+        const titleEl = document.createElement("div");
+        titleEl.innerHTML = `<strong>هۆکار:</strong> ${item.reason || "نیشانە"}`;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "meta";
+        metaEl.textContent = `کات: ${dateStr}${item.durationSec ? ` | ماوە: ${item.durationSec} چرکە` : ""}${item.pitchHz ? ` | فرێکوێنسی: ${item.pitchHz} Hz` : ""}`;
+
+        card.appendChild(titleEl);
+        card.appendChild(metaEl);
+
+        if (audioUrl) {
+          const controlsDiv = document.createElement("div");
+          controlsDiv.className = "controls";
+
+          const playBtn = document.createElement("button");
+          playBtn.className = "play-btn";
+          playBtn.textContent = "▶ لێدان";
+          playBtn.addEventListener("click", () => togglePlay(audioUrl, playBtn));
+
+          const dlLink = document.createElement("a");
+          dlLink.className = "dl-btn";
+          dlLink.href = audioUrl;
+          dlLink.download = `recording_${key}.${ext}`;
+          dlLink.textContent = "⬇ داونلۆد";
+
+          controlsDiv.appendChild(playBtn);
+          controlsDiv.appendChild(dlLink);
+          card.appendChild(controlsDiv);
+
+          const player = document.createElement("audio");
+          player.controls = true;
+          player.preload = "metadata";
+          player.src = audioUrl;
+          card.appendChild(player);
+        }
+
         alertsList.appendChild(card);
       }
 
@@ -87,7 +212,7 @@
       } catch (e) {
         console.error("هەڵە لە وەرگرتنی داتا:", e);
       }
-      setTimeout(pollAlerts, 2000);
+      setTimeout(pollAlerts, 3000);
     }
 
     pollAlerts();
