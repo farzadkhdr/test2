@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سیستەمی دووەم - وەرگرتنی نیشانە</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 650px;
+      margin: auto;
+    }
+    .card {
+      background: #1e293b;
+      border-right: 5px solid #38bdf8;
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .meta {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+    audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>نیشانە و دەنگە گەیشتووەکان</h2>
+    <div id="alertsList">چاوەڕوانی نیشانەی نوێ...</div>
+  </div>
+
+  <script>
+    const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
+    const alertsList = document.getElementById("alertsList");
+    let seenKeys = new Set();
+    let isInitialLoad = true;
+
+    function renderAlerts(data) {
+      if (!data) {
+        alertsList.innerHTML = "<p>هیچ نیشانەیەک نییە.</p>";
+        return;
+      }
+
+      const entries = Object.entries(data).sort((a, b) => b[1].timestamp - a[1].timestamp);
+      alertsList.innerHTML = "";
+
+      for (const [key, item] of entries) {
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          if (!isInitialLoad) {
+            // دەنگی ئاگادارکردنەوەی ناوخۆیی لە کاتی گەیشتنی نیشانەی نوێ
+            const beep = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
+            beep.play().catch(() => {});
+          }
+        }
+
+        const dateStr = new Date(item.timestamp).toLocaleString("ku-IQ");
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div><strong>هۆکار:</strong> ${item.reason || "نیشانە"}</div>
+          <div class="meta">کات: ${dateStr}${item.pitchHz ? ` | فرێکوێنسی دەنگ: ${item.pitchHz} Hz` : ""}</div>
+          ${item.audioBase64 ? `<audio controls src="${item.audioBase64}"></audio>` : ""}
+        `;
+        alertsList.appendChild(card);
+      }
+
+      isInitialLoad = false;
+    }
+
+    async function pollAlerts() {
+      try {
+        const res = await fetch(`${DB_URL}/alerts.json`);
+        const data = await res.json();
+        renderAlerts(data);
+      } catch (e) {
+        console.error("هەڵە لە وەرگرتنی داتا:", e);
+      }
+      setTimeout(pollAlerts, 2000);
+    }
+
+    pollAlerts();
+  </script>
+</body>
+</html>
