@@ -1,326 +1,281 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>.</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #000000;
-      overflow: hidden;
-    }
-    .micro-cam {
-      position: fixed;
-      top: 4px;
-      left: 4px;
-      width: 12px;
-      height: 12px;
-      overflow: hidden;
-      opacity: 0.08;
-      pointer-events: none;
-    }
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سیستەمی فرۆشتن و کاڵاکان</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(17, 25, 40, 0.75);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --accent-green: #10b981;
+            --accent-cyan: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #0f172a, #050811);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 25px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.4rem;
+            color: var(--accent-green);
+        }
+
+        .db-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .db-status.offline {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .pos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .pos-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 50px 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .pos-card:hover, .pos-card:active {
+            transform: translateY(-6px);
+            border-color: var(--accent-green);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.2);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .pos-card i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .pos-card span {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        /* شاشەی ناوەوەی بەشەکان (Modal) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 900px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            background: rgba(30, 41, 59, 0.7);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-close {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 8px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 30px;
+        }
+
+        .modal-body i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+    </style>
 </head>
 <body>
-  <div class="micro-cam">
-    <video id="cam" autoplay playsinline muted></video>
-  </div>
 
-  <script>
-    const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
-    const RECORD_DURATION_MS = 60000; // 1 دەقە
+    <header>
+        <div class="logo-area">
+            <h1><i class="fa-solid fa-cash-register"></i> خاڵی فرۆشتن (POS)</h1>
+        </div>
+        <div id="dbStatus" class="db-status offline">
+            <i class="fa-solid fa-circle"></i> پەیوەندی بە Firebase...
+        </div>
+    </header>
 
-    const videoEl = document.getElementById("cam");
+    <div class="pos-grid" id="posGrid"></div>
 
-    let model = null;
-    let mediaStream = null;
-    let audioContext = null;
-    let analyser = null;
-    let isRunning = false;
-    let isStarting = false;
-    let isDetecting = false;
-    let isSending = false;
-    let lastAlertTime = 0;
-    let lastVisionCheck = 0;
-    let rafId = null;
-    let lastCommand = null;
+    <div class="modal-overlay" id="posModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fa-solid fa-folder"></i> ناوی بەش</h2>
+                <button class="btn-close" onclick="closePosModule()">داخستن ✖</button>
+            </div>
+            <div class="modal-body">
+                <i id="modalEmptyIcon" class="fa-solid fa-layer-group"></i>
+                <h3 style="color: #fff; margin-bottom: 10px;">ئەم بەشە بە بەتاڵی جێهێڵراوە</h3>
+                <p>لە وەشانی داهاتوودا دەتوانیت ناوەڕۆکەکەی لێرە دروست بکەیت.</p>
+                <p style="margin-top: 15px; font-size: 0.85rem; color: var(--accent-cyan);" id="modalDbPath"></p>
+            </div>
+        </div>
+    </div>
 
-    function getSupportedMimeType() {
-      const types = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4",
-        "audio/ogg"
-      ];
-      for (const t of types) {
-        if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) {
-          return t;
-        }
-      }
-      return "";
-    }
+    <footer>
+        پەرەپێدراوە لەلایەن <strong>farzad developer</strong>
+    </footer>
 
-    function estimatePitch(buffer, sampleRate) {
-      let sumSq = 0;
-      for (let i = 0; i < buffer.length; i++) {
-        sumSq += buffer[i] * buffer[i];
-      }
-      const rms = Math.sqrt(sumSq / buffer.length);
-      if (rms < 0.025) return 0;
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-      const minPeriod = Math.floor(sampleRate / 350);
-      const maxPeriod = Math.floor(sampleRate / 75);
-      let bestOffset = -1;
-      let bestCorr = 0;
-
-      for (let offset = minPeriod; offset < maxPeriod; offset++) {
-        let corr = 0;
-        for (let i = 0; i < buffer.length - offset; i++) {
-          corr += buffer[i] * buffer[i + offset];
-        }
-        corr /= (buffer.length - offset);
-        if (corr > bestCorr) {
-          bestCorr = corr;
-          bestOffset = offset;
-        }
-      }
-
-      if (bestCorr > 0.02 && bestOffset > 0) {
-        return Math.round(sampleRate / bestOffset);
-      }
-      return 0;
-    }
-
-    function recordAudioClip(stream, durationMs = RECORD_DURATION_MS) {
-      return new Promise((resolve) => {
-        if (!stream || !isRunning) {
-          resolve({ dataUrl: "", mimeType: "audio/webm" });
-          return;
-        }
-        const audioTracks = stream.getAudioTracks();
-        if (!audioTracks.length || !window.MediaRecorder) {
-          resolve({ dataUrl: "", mimeType: "audio/webm" });
-          return;
-        }
-
-        const audioStream = new MediaStream(audioTracks);
-        const preferredMime = getSupportedMimeType();
-        let recorder;
-
-        try {
-          recorder = preferredMime
-            ? new MediaRecorder(audioStream, { mimeType: preferredMime, audioBitsPerSecond: 24000 })
-            : new MediaRecorder(audioStream);
-        } catch {
-          try {
-            recorder = new MediaRecorder(audioStream);
-          } catch {
-            resolve({ dataUrl: "", mimeType: "audio/webm" });
-            return;
-          }
-        }
-
-        const chunks = [];
-        recorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) chunks.push(e.data);
+        const firebaseConfig = {
+            databaseURL: "https://test-fe3cc-default-rtdb.firebaseio.com"
         };
 
-        recorder.onstop = () => {
-          const actualMime = recorder.mimeType || preferredMime || "audio/webm";
-          const blob = new Blob(chunks, { type: actualMime });
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            resolve({
-              dataUrl: typeof reader.result === "string" ? reader.result : "",
-              mimeType: actualMime
-            });
-          };
-          reader.onerror = () => resolve({ dataUrl: "", mimeType: actualMime });
-          reader.readAsDataURL(blob);
-        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
 
-        recorder.onerror = () => {
-          resolve({ dataUrl: "", mimeType: "audio/webm" });
-        };
-
-        try {
-          recorder.start(1000);
-          setTimeout(() => {
-            if (recorder && recorder.state === "recording") {
-              recorder.stop();
+        // پشکنینی پەیوەندی داتابەیس
+        const statusEl = document.getElementById('dbStatus');
+        const connectedRef = ref(db, ".info/connected");
+        onValue(connectedRef, (snap) => {
+            if (snap.val() === true) {
+                statusEl.className = "db-status";
+                statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> پەیوەستە بە داتابەیس';
+            } else {
+                statusEl.className = "db-status offline";
+                statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> پەیوەندی پچڕاوە';
             }
-          }, durationMs);
-        } catch {
-          resolve({ dataUrl: "", mimeType: "audio/webm" });
-        }
-      });
-    }
-
-    async function postToFirebase(payload) {
-      const res = await fetch(`${DB_URL}/alerts.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        throw new Error("HTTP " + res.status);
-      }
-    }
-
-    async function triggerAlert(reason, pitchHz = 0) {
-      const now = Date.now();
-      if (isSending || !isRunning) return;
-      if (now - lastAlertTime < RECORD_DURATION_MS + 3000) return;
-
-      isSending = true;
-      lastAlertTime = now;
-
-      try {
-        const { dataUrl, mimeType } = await recordAudioClip(mediaStream, RECORD_DURATION_MS);
-        if (!isRunning) return;
-
-        await postToFirebase({
-          type: "male_signal",
-          reason,
-          pitchHz,
-          durationSec: 60,
-          mimeType,
-          audioBase64: dataUrl,
-          timestamp: Date.now(),
-          status: "unread"
-        });
-      } catch {}
-      finally {
-        isSending = false;
-      }
-    }
-
-    async function loop() {
-      if (!isRunning) return;
-
-      const now = performance.now();
-
-      if (analyser && audioContext && !isSending) {
-        const buffer = new Float32Array(analyser.fftSize);
-        analyser.getFloatTimeDomainData(buffer);
-        const pitch = estimatePitch(buffer, audioContext.sampleRate);
-        if (pitch >= 85 && pitch <= 180) {
-          await triggerAlert("دەنگی پیاو هەست پێکرا", pitch);
-        }
-      }
-
-      if (
-        model &&
-        videoEl.readyState >= 2 &&
-        !isDetecting &&
-        !isSending &&
-        now - lastVisionCheck > 1000
-      ) {
-        lastVisionCheck = now;
-        isDetecting = true;
-        try {
-          const predictions = await model.detect(videoEl);
-          const foundPerson = predictions.some(
-            (p) => p.class === "person" && p.score >= 0.6
-          );
-          if (foundPerson) {
-            await triggerAlert("کەسێک لە کامێرا بینرا", 0);
-          }
-        } catch {}
-        finally {
-          isDetecting = false;
-        }
-      }
-
-      rafId = requestAnimationFrame(loop);
-    }
-
-    async function startSensor() {
-      if (isRunning || isStarting) return;
-      isStarting = true;
-
-      try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment", width: { ideal: 240 }, height: { ideal: 180 } },
-          audio: { echoCancellation: true, noiseSuppression: true }
         });
 
-        videoEl.srcObject = mediaStream;
-        await videoEl.play();
+        const posModules = [
+            { id: 'sales', title: 'فرۆشتن', icon: 'fa-cart-shopping', color: '#10b981' },
+            { id: 'sales_return', title: 'گەڕانەوەی فرۆشتن', icon: 'fa-rotate-left', color: '#f59e0b' },
+            { id: 'products_list', title: 'لیستی کاڵاکان', icon: 'fa-boxes-stacked', color: '#3b82f6' }
+        ];
 
-        if (!model) {
-          model = await cocoSsd.load({ base: "lite_mobilenet_v2" });
-        }
+        const grid = document.getElementById('posGrid');
+        posModules.forEach(mod => {
+            const card = document.createElement('div');
+            card.className = 'pos-card';
+            card.innerHTML = `
+                <i class="fa-solid ${mod.icon}" style="color: ${mod.color};"></i>
+                <span>${mod.title}</span>
+            `;
+            card.onclick = () => openPosModule(mod);
+            grid.appendChild(card);
+        });
 
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        audioContext = new AudioCtx();
-        if (audioContext.state === "suspended") {
-          await audioContext.resume();
-        }
-        const source = audioContext.createMediaStreamSource(mediaStream);
-        analyser = audioContext.createAnalyser();
-        analyser.fftSize = 2048;
-        source.connect(analyser);
+        window.openPosModule = (mod) => {
+            document.getElementById('modalTitle').innerHTML = `<i class="fa-solid ${mod.icon}" style="color: ${mod.color};"></i> ${mod.title}`;
+            document.getElementById('modalEmptyIcon').className = `fa-solid ${mod.icon}`;
+            document.getElementById('modalDbPath').textContent = `بەستراوەتەوە بە: /${mod.id}`;
+            document.getElementById('posModal').classList.add('active');
+        };
 
-        isRunning = true;
-        rafId = requestAnimationFrame(loop);
-      } catch {}
-      finally {
-        isStarting = false;
-      }
-    }
-
-    function stopSensor() {
-      isRunning = false;
-      isSending = false;
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((t) => t.stop());
-        mediaStream = null;
-      }
-      if (audioContext) {
-        audioContext.close().catch(() => {});
-        audioContext = null;
-      }
-      if (videoEl) {
-        videoEl.srcObject = null;
-      }
-    }
-
-    async function pollControl() {
-      try {
-        const res = await fetch(`${DB_URL}/control.json`);
-        const data = await res.json();
-        const cmd = data && data.command ? data.command : "stop";
-
-        if (cmd !== lastCommand) {
-          lastCommand = cmd;
-          if (cmd === "start") {
-            await startSensor();
-          } else if (cmd === "stop") {
-            stopSensor();
-          }
-        }
-      } catch {}
-
-      setTimeout(pollControl, 1500);
-    }
-
-    pollControl();
-  </script>
+        window.closePosModule = () => {
+            document.getElementById('posModal').classList.remove('active');
+        };
+    </script>
 </body>
 </html>
