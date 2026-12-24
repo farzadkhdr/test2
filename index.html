@@ -1,281 +1,120 @@
 <!DOCTYPE html>
-<html lang="ku" dir="rtl">
+<html lang="ckb" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>سیستەمی فرۆشتن و کاڵاکان</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap');
-
-        :root {
-            --bg-dark: #070b14;
-            --card-bg: rgba(17, 25, 40, 0.75);
-            --border-color: rgba(255, 255, 255, 0.12);
-            --accent-green: #10b981;
-            --accent-cyan: #06b6d4;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Vazirmatn', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background: radial-gradient(circle at top left, #0f172a, #050811);
-            color: var(--text-main);
-            min-height: 100vh;
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 18px 25px;
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            margin-bottom: 40px;
-        }
-
-        .logo-area h1 {
-            font-size: 1.4rem;
-            color: var(--accent-green);
-        }
-
-        .db-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
-            padding: 6px 14px;
-            border-radius: 20px;
-            background: rgba(16, 185, 129, 0.15);
-            color: #10b981;
-            border: 1px solid rgba(16, 185, 129, 0.3);
-        }
-
-        .db-status.offline {
-            background: rgba(239, 68, 68, 0.15);
-            color: #ef4444;
-            border-color: rgba(239, 68, 68, 0.3);
-        }
-
-        .pos-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 25px;
-            max-width: 1000px;
-            width: 100%;
-            margin: auto;
-        }
-
-        .pos-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            padding: 50px 25px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-
-        .pos-card:hover, .pos-card:active {
-            transform: translateY(-6px);
-            border-color: var(--accent-green);
-            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.2);
-            background: rgba(30, 41, 59, 0.9);
-        }
-
-        .pos-card i {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
-        }
-
-        .pos-card span {
-            font-size: 1.3rem;
-            font-weight: 700;
-        }
-
-        /* شاشەی ناوەوەی بەشەکان (Modal) */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(8px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 20px;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: #0f172a;
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            width: 100%;
-            max-width: 900px;
-            height: 80vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .modal-header {
-            padding: 20px 25px;
-            background: rgba(30, 41, 59, 0.7);
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-header h2 {
-            font-size: 1.3rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-close {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            padding: 8px 18px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .modal-body {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            color: var(--text-muted);
-            text-align: center;
-            padding: 30px;
-        }
-
-        .modal-body i {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            opacity: 0.3;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 40px;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شاشەی سەرەکی - farzad developer</title>
+  <style>
+    :root {
+      --screen-color: #16a34a; /* سەوز */
+      --screen-glow: rgba(22, 163, 74, 0.25);
+    }
+    body.alert {
+      --screen-color: #dc2626; /* سوور */
+      --screen-glow: rgba(220, 38, 38, 0.34);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #06090f;
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+      border: 18px solid var(--screen-color);
+      box-shadow: inset 0 0 90px var(--screen-glow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 20px;
+    }
+    .badge {
+      background: var(--screen-color);
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      transition: background-color 0.2s ease;
+    }
+    .viewer {
+      width: min(860px, 95vw);
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      border: 4px solid var(--screen-color);
+      background: #0f172a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .info {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+  </style>
 </head>
 <body>
+  <div id="badge" class="badge">دۆخ: سەوز (هیچ کەسێک نییە)</div>
 
-    <header>
-        <div class="logo-area">
-            <h1><i class="fa-solid fa-cash-register"></i> خاڵی فرۆشتن (POS)</h1>
-        </div>
-        <div id="dbStatus" class="db-status offline">
-            <i class="fa-solid fa-circle"></i> پەیوەندی بە Firebase...
-        </div>
-    </header>
+  <div class="viewer">
+    <img id="personImg" alt="وێنەی کەسەکە لێرە دەردەکەوێت" />
+  </div>
 
-    <div class="pos-grid" id="posGrid"></div>
+  <div id="info" class="info">ژمارەی کەسەکان: 0</div>
 
-    <div class="modal-overlay" id="posModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalTitle"><i class="fa-solid fa-folder"></i> ناوی بەش</h2>
-                <button class="btn-close" onclick="closePosModule()">داخستن ✖</button>
-            </div>
-            <div class="modal-body">
-                <i id="modalEmptyIcon" class="fa-solid fa-layer-group"></i>
-                <h3 style="color: #fff; margin-bottom: 10px;">ئەم بەشە بە بەتاڵی جێهێڵراوە</h3>
-                <p>لە وەشانی داهاتوودا دەتوانیت ناوەڕۆکەکەی لێرە دروست بکەیت.</p>
-                <p style="margin-top: 15px; font-size: 0.85rem; color: var(--accent-cyan);" id="modalDbPath"></p>
-            </div>
-        </div>
-    </div>
+  <script>
+    const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
+    const STREAM_URL = `${DB_URL}/live_alert.json`;
 
-    <footer>
-        پەرەپێدراوە لەلایەن <strong>farzad developer</strong>
-    </footer>
+    const badge = document.getElementById("badge");
+    const personImg = document.getElementById("personImg");
+    const info = document.getElementById("info");
 
-    <!-- Firebase SDK -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    let resetTimer = null;
 
-        const firebaseConfig = {
-            databaseURL: "https://test-fe3cc-default-rtdb.firebaseio.com"
-        };
+    function applyState(data) {
+      if (!data) return;
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
+      const isFresh = Date.now() - (data.updatedAt || 0) < 6000;
+      const detected = Boolean(data.detected) && isFresh;
 
-        // پشکنینی پەیوەندی داتابەیس
-        const statusEl = document.getElementById('dbStatus');
-        const connectedRef = ref(db, ".info/connected");
-        onValue(connectedRef, (snap) => {
-            if (snap.val() === true) {
-                statusEl.className = "db-status";
-                statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> پەیوەستە بە داتابەیس';
-            } else {
-                statusEl.className = "db-status offline";
-                statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> پەیوەندی پچڕاوە';
-            }
-        });
+      if (detected) {
+        document.body.classList.add("alert");
+        badge.textContent = "ئاگاداری: سوور (کەسێک بینرا)";
+        if (data.image) {
+          personImg.src = data.image;
+        }
+        info.textContent = `ژمارەی کەسەکان: ${data.count || 1}`;
 
-        const posModules = [
-            { id: 'sales', title: 'فرۆشتن', icon: 'fa-cart-shopping', color: '#10b981' },
-            { id: 'sales_return', title: 'گەڕانەوەی فرۆشتن', icon: 'fa-rotate-left', color: '#f59e0b' },
-            { id: 'products_list', title: 'لیستی کاڵاکان', icon: 'fa-boxes-stacked', color: '#3b82f6' }
-        ];
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          document.body.classList.remove("alert");
+          badge.textContent = "دۆخ: سەوز (هیچ کەسێک نییە)";
+          info.textContent = "ژمارەی کەسەکان: 0";
+        }, 3500);
+      } else {
+        document.body.classList.remove("alert");
+        badge.textContent = "دۆخ: سەوز (هیچ کەسێک نییە)";
+        info.textContent = "ژمارەی کەسەکان: 0";
+      }
+    }
 
-        const grid = document.getElementById('posGrid');
-        posModules.forEach(mod => {
-            const card = document.createElement('div');
-            card.className = 'pos-card';
-            card.innerHTML = `
-                <i class="fa-solid ${mod.icon}" style="color: ${mod.color};"></i>
-                <span>${mod.title}</span>
-            `;
-            card.onclick = () => openPosModule(mod);
-            grid.appendChild(card);
-        });
-
-        window.openPosModule = (mod) => {
-            document.getElementById('modalTitle').innerHTML = `<i class="fa-solid ${mod.icon}" style="color: ${mod.color};"></i> ${mod.title}`;
-            document.getElementById('modalEmptyIcon').className = `fa-solid ${mod.icon}`;
-            document.getElementById('modalDbPath').textContent = `بەستراوەتەوە بە: /${mod.id}`;
-            document.getElementById('posModal').classList.add('active');
-        };
-
-        window.closePosModule = () => {
-            document.getElementById('posModal').classList.remove('active');
-        };
-    </script>
+    const source = new EventSource(STREAM_URL);
+    source.addEventListener("put", (e) => {
+      const parsed = JSON.parse(e.data);
+      applyState(parsed.data);
+    });
+    source.addEventListener("patch", (e) => {
+      const parsed = JSON.parse(e.data);
+      applyState(parsed.data);
+    });
+  </script>
 </body>
 </html>
