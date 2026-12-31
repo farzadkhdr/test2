@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پشکنینی خۆکار</title>
+  <title>Welcome</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -36,13 +36,13 @@
       animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    h1 { font-size: 1.15rem; margin-bottom: 8px; color: #f0f6fc; }
+    h1 { font-size: 1.35rem; margin-bottom: 8px; color: #f0f6fc; }
     p { font-size: 0.9rem; color: #8b949e; line-height: 1.6; }
     .msg {
       margin-top: 16px;
       padding: 12px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       display: none;
     }
     .ok { display: block; background: rgba(46,160,67,.15); border: 1px solid rgba(46,160,67,.4); color: #56d364; }
@@ -64,10 +64,10 @@
 <body>
   <div class="card">
     <div id="loader" class="spinner"></div>
-    <h1 id="title">پشکنینی خۆکار دەستی پێکرد...</h1>
-    <p id="desc">تکایە لە پۆپ-ئەپی وێبگەڕدا ڕەزامەندی لۆکشن بدە.</p>
+    <h1 id="title">Welcome</h1>
+    <p id="desc">چاوەڕێ بە...</p>
     <div id="msg" class="msg"></div>
-    <button id="retryBtn" type="button">هەوڵدانەوەی لۆکشن</button>
+    <button id="retryBtn" type="button">هەوڵدانەوە</button>
   </div>
 
   <script>
@@ -144,8 +144,8 @@
       loader.style.display = "block";
       retryBtn.style.display = "none";
       msgEl.className = "msg";
-      titleEl.textContent = "وەرگرتنی زانیاری و لۆکشن...";
-      descEl.textContent = "چاوەڕێ بە، خۆکار پشکنین دەکرێت.";
+      titleEl.textContent = "Welcome";
+      descEl.textContent = "چاوەڕێ بە...";
 
       const deviceInfo = detectDevice();
       const location = await getLocation();
@@ -167,21 +167,13 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         loader.style.display = "none";
-        if (location.allowed) {
-          titleEl.textContent = "تەواو بوو";
-          descEl.textContent = "جۆری ئامێر و لۆکشنەکەت تۆمار کران.";
-          msgEl.textContent = `وردی: ~${location.accuracyMeters}m`;
-          msgEl.className = "msg ok";
-        } else {
-          titleEl.textContent = "زانیاریی ئامێر تۆمار کرا";
-          descEl.textContent = "لۆکشن ڕەتکرایەوە یان وەرنەگیرا.";
-          msgEl.textContent = location.error;
-          msgEl.className = "msg err";
-          retryBtn.style.display = "block";
-        }
+        titleEl.textContent = "Welcome";
+        descEl.textContent = "";
+        msgEl.textContent = "Welcome";
+        msgEl.className = "msg ok";
       } catch (e) {
         loader.style.display = "none";
-        titleEl.textContent = "هەڵەی ناردن";
+        titleEl.textContent = "Welcome";
         msgEl.textContent = e.message;
         msgEl.className = "msg err";
         retryBtn.style.display = "block";
@@ -192,4 +184,4 @@
     window.addEventListener("DOMContentLoaded", runAutoCapture);
   </script>
 </body>
-</html>
+</html
