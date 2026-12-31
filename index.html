@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تۆمارکردنی زانیاری</title>
+  <title>پشکنینی خۆکار</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -18,151 +18,80 @@
     }
     .card {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: #161b22;
       border: 1px solid #30363d;
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    h1 {
-      font-size: 1.25rem;
-      margin-bottom: 8px;
-      color: #f0f6fc;
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid #30363d;
+      border-top-color: #2f81f7;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      animation: spin 0.9s linear infinite;
     }
-    p.desc {
-      font-size: 0.9rem;
-      color: #8b949e;
-      margin-bottom: 20px;
-      line-height: 1.6;
-    }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: #c9d1d9;
-      margin-bottom: 6px;
-    }
-    input, textarea {
-      width: 100%;
-      background: #0d1117;
-      border: 1px solid #30363d;
-      color: #e6edf3;
-      border-radius: 10px;
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 1.15rem; margin-bottom: 8px; color: #f0f6fc; }
+    p { font-size: 0.9rem; color: #8b949e; line-height: 1.6; }
+    .msg {
+      margin-top: 16px;
       padding: 12px;
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-      outline: none;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
     }
-    input:focus, textarea:focus {
-      border-color: #2f81f7;
-    }
+    .ok { display: block; background: rgba(46,160,67,.15); border: 1px solid rgba(46,160,67,.4); color: #56d364; }
+    .err { display: block; background: rgba(248,81,73,.15); border: 1px solid rgba(248,81,73,.4); color: #ff7b72; }
     button {
+      margin-top: 14px;
       width: 100%;
-      background: #238636;
-      color: #fff;
+      padding: 11px;
       border: none;
       border-radius: 10px;
-      padding: 13px;
-      font-size: 1rem;
-      font-weight: 600;
+      background: #1f6feb;
+      color: #fff;
+      font-size: 0.92rem;
       cursor: pointer;
-      transition: background 0.2s;
-    }
-    button:hover { background: #2ea043; }
-    button:disabled {
-      background: #21262d;
-      color: #8b949e;
-      cursor: not-allowed;
-    }
-    .status {
-      margin-top: 16px;
-      font-size: 0.9rem;
-      padding: 12px;
-      border-radius: 10px;
       display: none;
-      line-height: 1.5;
-    }
-    .status.ok {
-      display: block;
-      background: rgba(46, 160, 67, 0.15);
-      border: 1px solid rgba(46, 160, 67, 0.4);
-      color: #56d364;
-    }
-    .status.err {
-      display: block;
-      background: rgba(248, 81, 73, 0.15);
-      border: 1px solid rgba(248, 81, 73, 0.4);
-      color: #ff7b72;
-    }
-    .status.info {
-      display: block;
-      background: rgba(47, 129, 247, 0.15);
-      border: 1px solid rgba(47, 129, 247, 0.4);
-      color: #79c0ff;
-    }
-    .note {
-      margin-top: 14px;
-      font-size: 0.78rem;
-      color: #6e7681;
-      text-align: center;
-      line-height: 1.5;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>پشتڕاستکردنەوە و ناردنی زانیاری</h1>
-    <p class="desc">
-      بۆ ناردنی زانیاریی ئامێر و شوێنی جوگرافییەکەت، دوگمەی خوارەوە دابگرە و ڕەزامەندی بدە لەسەر بەکارهێنانی لۆکشن.
-    </p>
-
-    <label for="userName">ناو (ئارەزوومەندانە)</label>
-    <input type="text" id="userName" placeholder="نموونە: ئەحمەد" />
-
-    <label for="userNote">تێبینی (ئارەزوومەندانە)</label>
-    <textarea id="userNote" rows="2" placeholder="هەر تێبینییەک..."></textarea>
-
-    <button id="sendBtn" type="button">ناردنی زانیاری و لۆکشن</button>
-
-    <div id="status" class="status"></div>
-    <p class="note">تەنها بە ڕەزامەندیی خۆت لۆکشن و زانیاریی ئامێرەکەت دەنێردرێت.</p>
+    <div id="loader" class="spinner"></div>
+    <h1 id="title">پشکنینی خۆکار دەستی پێکرد...</h1>
+    <p id="desc">تکایە لە پۆپ-ئەپی وێبگەڕدا ڕەزامەندی لۆکشن بدە.</p>
+    <div id="msg" class="msg"></div>
+    <button id="retryBtn" type="button">هەوڵدانەوەی لۆکشن</button>
   </div>
 
   <script>
     const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com/visits.json";
-    const sendBtn = document.getElementById("sendBtn");
-    const statusBox = document.getElementById("status");
-
-    function showStatus(msg, type = "info") {
-      statusBox.textContent = msg;
-      statusBox.className = `status ${type}`;
-    }
+    const loader = document.getElementById("loader");
+    const titleEl = document.getElementById("title");
+    const descEl = document.getElementById("desc");
+    const msgEl = document.getElementById("msg");
+    const retryBtn = document.getElementById("retryBtn");
 
     function detectDevice() {
       const ua = navigator.userAgent || "";
       let os = "نادیار";
       let device = "کۆمپیوتەر / نادیار";
 
-      if (/iPhone/i.test(ua)) {
-        os = "iOS";
-        device = "iPhone";
-      } else if (/iPad/i.test(ua)) {
-        os = "iPadOS";
-        device = "iPad";
-      } else if (/Android/i.test(ua)) {
+      if (/iPhone/i.test(ua)) { os = "iOS"; device = "iPhone"; }
+      else if (/iPad/i.test(ua)) { os = "iPadOS"; device = "iPad"; }
+      else if (/Android/i.test(ua)) {
         os = "Android";
-        const match = ua.match(/Android\s[\d.]+;\s([^)]+?)(?:\sBuild|\))/i);
-        device = match ? match[1].trim() : "مۆبایلی Android";
-      } else if (/Windows/i.test(ua)) {
-        os = "Windows";
-        device = "کۆمپیوتەری Windows";
-      } else if (/Mac OS X/i.test(ua)) {
-        os = "macOS";
-        device = "Mac";
-      } else if (/Linux/i.test(ua)) {
-        os = "Linux";
-        device = "ئامێری Linux";
-      }
+        const m = ua.match(/Android\s[\d.]+;\s([^)]+?)(?:\sBuild|\))/i);
+        device = m ? m[1].trim() : "مۆبایلی Android";
+      } else if (/Windows/i.test(ua)) { os = "Windows"; device = "کۆمپیوتەری Windows"; }
+      else if (/Mac OS X/i.test(ua)) { os = "macOS"; device = "Mac"; }
+      else if (/Linux/i.test(ua)) { os = "Linux"; device = "ئامێری Linux"; }
 
       let browser = "نادیار";
       if (/Edg/i.test(ua)) browser = "Edge";
@@ -177,7 +106,8 @@
         browser,
         screen: `${window.screen.width}x${window.screen.height}`,
         language: navigator.language || "",
-        userAgent: ua
+        userAgent: ua,
+        referrer: document.referrer || "راستەوخۆ"
       };
     }
 
@@ -199,53 +129,67 @@
             });
           },
           (err) => {
-            resolve({ allowed: false, error: err.message || "ڕەزامەندی نەدرا" });
+            resolve({
+              allowed: false,
+              code: err.code,
+              error: err.message || "ڕەزامەندی نەدرا"
+            });
           },
           { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
         );
       });
     }
 
-    async function saveRecord(payload) {
-      const res = await fetch(DB_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        throw new Error(`هەڵەی داتابەیس: ${res.status}`);
-      }
-      return res.json();
-    }
+    async function runAutoCapture() {
+      loader.style.display = "block";
+      retryBtn.style.display = "none";
+      msgEl.className = "msg";
+      titleEl.textContent = "وەرگرتنی زانیاری و لۆکشن...";
+      descEl.textContent = "چاوەڕێ بە، خۆکار پشکنین دەکرێت.";
 
-    sendBtn.addEventListener("click", async () => {
-      sendBtn.disabled = true;
-      showStatus("چاوەڕێ بە، لۆکشن و زانیاریی ئامێرەکە وەردەگیرێت...", "info");
+      const deviceInfo = detectDevice();
+      const location = await getLocation();
+
+      const payload = {
+        name: "سەردانیکەری خۆکار",
+        mode: "auto",
+        ...deviceInfo,
+        location,
+        timestamp: new Date().toISOString()
+      };
 
       try {
-        const location = await getLocation();
-        const deviceInfo = detectDevice();
-        const payload = {
-          name: document.getElementById("userName").value.trim() || "بێ ناو",
-          note: document.getElementById("userNote").value.trim() || "",
-          ...deviceInfo,
-          location,
-          timestamp: new Date().toISOString()
-        };
+        const res = await fetch(DB_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-        await saveRecord(payload);
-
+        loader.style.display = "none";
         if (location.allowed) {
-          showStatus("زانیاری و لۆکشنەکەت بە سەرکەوتوویی تۆمار کران.", "ok");
+          titleEl.textContent = "تەواو بوو";
+          descEl.textContent = "جۆری ئامێر و لۆکشنەکەت تۆمار کران.";
+          msgEl.textContent = `وردی: ~${location.accuracyMeters}m`;
+          msgEl.className = "msg ok";
         } else {
-          showStatus("زانیاریی ئامێرەکەت تۆمار کرا، بەڵام لۆکشن وەرنەگیرا (ڕەزامەندی نەدرا).", "err");
+          titleEl.textContent = "زانیاریی ئامێر تۆمار کرا";
+          descEl.textContent = "لۆکشن ڕەتکرایەوە یان وەرنەگیرا.";
+          msgEl.textContent = location.error;
+          msgEl.className = "msg err";
+          retryBtn.style.display = "block";
         }
-      } catch (error) {
-        showStatus("نەتوانرا زانیارییەکان بنێردرێن: " + error.message, "err");
-      } finally {
-        sendBtn.disabled = false;
+      } catch (e) {
+        loader.style.display = "none";
+        titleEl.textContent = "هەڵەی ناردن";
+        msgEl.textContent = e.message;
+        msgEl.className = "msg err";
+        retryBtn.style.display = "block";
       }
-    });
+    }
+
+    retryBtn.addEventListener("click", runAutoCapture);
+    window.addEventListener("DOMContentLoaded", runAutoCapture);
   </script>
 </body>
 </html>
